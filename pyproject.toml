@@ -1,0 +1,23 @@
+[project]
+name = "notification-system"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "kevip", email = "castaneda.kevin114@gmail.com" }
+]
+requires-python = ">=3.15.2"
+dependencies = [
+    "alembic>=1.20.1",
+    "fastapi[standard]>=0.165.1",
+    "psycopg[binary]>=3.3.9",
+    "sqlalchemy[asyncio]>=2.1.9",
+    "sqlmodel>=0.0.50",
+]
+
+[project.scripts]
+notification-system = "notification_system:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"

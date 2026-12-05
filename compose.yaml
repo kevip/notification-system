@@ -1,0 +1,16 @@
+name: notification-system
+services:
+  db:
+    image: postgres:19-alpine
+    container_name: notification-db
+    ports:
+      - "${DB_PORT}:5432"
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+volumes:
+  postgres_data:
+    
