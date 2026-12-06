@@ -1,7 +1,7 @@
 [project]
 name = "notification-system"
 version = "0.1.0"
-description = "Add your description here"
+description = "A notification system that "
 readme = "README.md"
 authors = [
     { name = "kevip", email = "castaneda.kevin114@gmail.com" }
@@ -9,6 +9,7 @@ authors = [
 requires-python = ">=3.15.2"
 dependencies = [
     "alembic>=1.20.1",
+    "faker>=40.69.0",
     "fastapi[standard]>=0.165.1",
     "psycopg[binary]>=3.3.9",
     "sqlalchemy[asyncio]>=2.1.9",
@@ -21,3 +22,10 @@ notification-system = "notification_system:main"
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "notification_system"
+module-root = "src"
+
+[tool.fastapi]
+entrypoint = "notification_system.main:app"

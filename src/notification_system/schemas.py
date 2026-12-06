@@ -2,7 +2,6 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
 class UserBase(BaseModel):
-	id: int
 	first_name: str = Field(min_length=1, max_length=100)
 	last_name: str = Field(min_length=1, max_length=100)
 	username: str = Field(min_length=1, max_length=100)
@@ -12,8 +11,11 @@ class CreateUser(UserBase):
 	password: str = Field(min_length=5, max_length=255)
 
 class UserResponse(UserBase):
-	notifications: list[NotificationResponse] = []
+	id: int
 	model_config = ConfigDict(from_attributes=True)
+
+class UserWithNotificationsResponse(UserResponse):
+    notifications: list[NotificationResponse] = []
 
 class UpdateUser(UserBase):
 	pass

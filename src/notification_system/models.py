@@ -3,7 +3,7 @@ from datetime import UTC, datetime
 from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from database import Base
+from notification_system.database import Base
 
 
 def utc_now() -> datetime:
@@ -24,16 +24,17 @@ class Notification(Base, TimestampMixin, SoftDeleteMixin):
 	content: Mapped[str | None] = mapped_column(Text)
 
 	channel_id: Mapped[int] = mapped_column(ForeignKey("notification_channel.id"))
-	channel: Mapped[NotificationChannel] = relationship(back_populates="notification_channel")
+	channel: Mapped[NotificationChannel] = relationship(back_populates="notifications")
 
 	user_id: Mapped[int] = mapped_column(ForeignKey("user.id"))
-	user: Mapped[User] = relationship(back_populates="user")
+	user: Mapped[User] = relationship(back_populates="notifications")
 
 class NotificationChannel(Base):
 	__tablename__ = "notification_channel"
 
 	id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
 	title: Mapped[str] = mapped_column(String(100))
+	notifications: Mapped[list[Notification]] = relationship(back_populates="channel")
 
 class User(Base, TimestampMixin, SoftDeleteMixin):
 	__tablename__ = "user"
@@ -44,4 +45,4 @@ class User(Base, TimestampMixin, SoftDeleteMixin):
 	username: Mapped[str] = mapped_column(String(100))
 	email: Mapped[str] = mapped_column(String(255), unique=True, index= True)
 	password: Mapped[str] = mapped_column(String(255))
-	notifications: Mapped[list[Notification]] = relationship(back_populates="notification")
+	notifications: Mapped[list[Notification]] = relationship(back_populates="user")
