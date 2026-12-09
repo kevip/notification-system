@@ -8,26 +8,30 @@ class UserBase(BaseModel):
 	email: EmailStr
 
 class CreateUser(UserBase):
-	password: str = Field(min_length=5, max_length=255)
+	hash_password: str = Field(min_length=5, max_length=255)
+
 
 class UserResponse(UserBase):
+	model_config = ConfigDict(from_attributes=True, extra='forbid')
+
 	id: int
-	model_config = ConfigDict(from_attributes=True)
 
 class UserWithNotificationsResponse(UserResponse):
     notifications: list[NotificationResponse] = []
 
 class UpdateUser(UserBase):
-	pass
+	has_password: str = Field(min_length=5, max_length=255)
 
-class DeleteUser(UserBase):
-	pass
+class DeleteUser:
+	id: int
 
 class NotificationBase(BaseModel):
-	pass
+	title: str
+	content: str
 
 class CreateNotification(NotificationBase):
-	pass
+	created_at: str
+	updated_at: str
 
 class UpdateNotification(NotificationBase):
 	pass
@@ -40,3 +44,7 @@ class NotificationChannel:
 
 class NotificationResponse(NotificationBase):
 	pass
+
+class Token(BaseModel):
+	access_token: str
+	token_type: str

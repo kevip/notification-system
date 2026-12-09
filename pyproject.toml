@@ -12,6 +12,10 @@ dependencies = [
     "faker>=40.69.0",
     "fastapi[standard]>=0.165.1",
     "psycopg[binary]>=3.3.9",
+    "pwdlib[argon2]>=0.4.2",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "pyjwt>=2.15.1",
     "sqlalchemy[asyncio]>=2.1.9",
     "sqlmodel>=0.0.50",
 ]
