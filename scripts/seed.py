@@ -2,7 +2,7 @@ import asyncio
 
 from faker import Faker
 
-from notification_system.database import AsyncSessionLocal
+from database import AsyncSessionLocal
 
 #from sqlalchemy.sql import select
 from notification_system.models import User

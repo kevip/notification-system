@@ -5,14 +5,14 @@ from pathlib import Path
 from sqlalchemy import engine_from_config, pool
 
 from alembic import context
-from notification_system.config import settings
+from config import settings
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
 
 import notification_system.models  # noqa: F401
-from notification_system.database import Base
+from database import Base
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

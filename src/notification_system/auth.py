@@ -4,7 +4,7 @@ import jwt
 from fastapi.security import OAuth2PasswordBearer
 from pwdlib import PasswordHash
 
-from notification_system.config import settings
+from config import settings
 
 password_hash = PasswordHash.recommended()
 

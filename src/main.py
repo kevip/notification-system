@@ -4,8 +4,8 @@ from fastapi import Depends, FastAPI, Request
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from database import get_db
 from notification_system import models
-from notification_system.database import get_db
 from notification_system.schemas import UserResponse
 
 app = FastAPI(title="Notifications app")

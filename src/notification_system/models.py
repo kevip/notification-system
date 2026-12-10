@@ -3,7 +3,7 @@ from datetime import UTC, datetime
 from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from notification_system.database import Base
+from database import Base
 
 
 def utc_now() -> datetime:
@@ -71,7 +71,7 @@ class NotificationRecipient(Base, TimestampMixin):
 	delivery_attempts: Mapped[list[DeliveryAttempt] | None] = relationship(back_populates="notification_recipient")
 
 	destination: Mapped[str] = mapped_column(String(255))
-	metadata: Mapped[str] = mapped_column(Text())
+	metadata_: Mapped[str] = mapped_column(Text())
 	next_attempt: Mapped[DateTime | None] = mapped_column(DateTime)
 	sent_at: Mapped[DateTime | None] = mapped_column(DateTime)
 

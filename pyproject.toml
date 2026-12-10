@@ -32,4 +32,4 @@ module-name = "notification_system"
 module-root = "src"
 
 [tool.fastapi]
-entrypoint = "notification_system.main:app"
+entrypoint = "main:app"
