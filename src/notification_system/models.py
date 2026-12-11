@@ -55,7 +55,7 @@ class NotificationStatus(Base):
 	id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
 	status: Mapped[str] = mapped_column(String(255), unique=True)
 
-	notification_recipients: Mapped[list[NotificationRecipient]] = relationship(back_populates="notification_status")
+	notification_recipients: Mapped[list[NotificationRecipient]] = relationship(back_populates="status")
 
 class NotificationRecipient(Base, TimestampMixin):
 	__tablename__ = "notification_recipient"
@@ -63,10 +63,10 @@ class NotificationRecipient(Base, TimestampMixin):
 	id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
 
 	notification_id: Mapped[int] = mapped_column(ForeignKey("notification.id"))
-	notification: Mapped[User] = relationship(back_populates="notification_recipients")
+	notification: Mapped[Notification] = relationship(back_populates="notification_recipients")
 
 	status_id: Mapped[int] = mapped_column(ForeignKey("notification_status.id"))
-	status: Mapped[User] = relationship(back_populates="notification_recipients")
+	status: Mapped[NotificationStatus] = relationship(back_populates="notification_recipients")
 
 	delivery_attempts: Mapped[list[DeliveryAttempt] | None] = relationship(back_populates="notification_recipient")
 
@@ -84,5 +84,5 @@ class DeliveryAttempt(Base, TimestampMixin):
 	description: Mapped[str] = mapped_column(Text())
 
 	notification_recipient_id: Mapped[int] = mapped_column(ForeignKey("notification_recipient.id"))
-	notification_recipient: Mapped[NotificationRecipient] = relationship(back_populates="notification_recipient")
+	notification_recipient: Mapped[NotificationRecipient] = relationship(back_populates="delivery_attempts")
 
