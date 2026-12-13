@@ -8,18 +8,14 @@ from database import get_db
 from .schemas import (
     CreateChannel,
     CreateNotification,
+    CreateNotificationRecipient,
     NotificationBase,
-    NotificationResponse,
+    NotificationRecipientResponse,
 )
 from .service import create_channel, create_notification, notify
 
 router = APIRouter(prefix="/notifications", tags=["Notifications"])
 Session = Annotated[AsyncSession, Depends(get_db)]
-
-
-@router.get("/", response_model=list[NotificationResponse])
-def notifications():
-    return []
 
 
 @router.post("/")
@@ -36,7 +32,6 @@ async def post_channel(data: CreateChannel, db: Session):
     return channel
 
 
-@router.post("/notify")
-async def post_notify():
-    notify()
-    return []
+@router.post("/notify", response_model=NotificationRecipientResponse)
+async def post_notify(payload: CreateNotificationRecipient, db: Session):
+    return await notify(db, payload)

@@ -1,4 +1,6 @@
-from pydantic import BaseModel, Field
+from datetime import datetime
+
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class NotificationBase(BaseModel):
@@ -15,18 +17,40 @@ class CreateChannel(BaseModel):
     name: str = Field(min_length=1)
 
 
-class NotificationRecipient(BaseModel):
-    destination: str
-    metadata_: str
-    next_attempt: str
-    sent_at: str
-
-class CreateNotificationRecipient(NotificationRecipient):
-    notification_id: int
-    status_id: int
-
-class NotificationResponse(NotificationBase):
+class NotificationMetadata(BaseModel):
     pass
+
+
+class NotificationMetadataEmail(NotificationMetadata):
+    recipient_name: str
+    template: str
+    subject: str
+
+
+class NotificationMetadataSms(NotificationMetadata):
+    country_code: str
+    message: str
+
+
+class NotificationMetadataPush(NotificationMetadata):
+    platform: str
+    image_url: str
+    message: str
+
+
+class CreateNotificationRecipient(BaseModel):
+    notification_id: int
+    destination: str = Field(min_length=1, max_length=255)
+    metadata_: str
+
+
+class NotificationRecipientResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    notification_id: int
+    destination: str
+    sent_at: datetime | None
 
 
 class Token(BaseModel):

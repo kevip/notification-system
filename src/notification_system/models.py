@@ -1,4 +1,6 @@
-from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
+from datetime import datetime
+
+from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from database import Base, SoftDeleteMixin, TimestampMixin
@@ -60,11 +62,11 @@ class NotificationRecipient(Base, TimestampMixin):
     delivery_attempts: Mapped[list[DeliveryAttempt] | None] = relationship(
         back_populates="notification_recipient"
     )
-
+    # This is the phone number, email address or device token. Depends on the channel
     destination: Mapped[str] = mapped_column(String(255))
     metadata_: Mapped[str] = mapped_column(Text())
-    next_attempt: Mapped[DateTime | None] = mapped_column(DateTime)
-    sent_at: Mapped[DateTime | None] = mapped_column(DateTime)
+    next_attempt: Mapped[datetime | None] = mapped_column(DateTime)
+    sent_at: Mapped[datetime | None] = mapped_column(DateTime, default=func.now())
 
 
 # This table stores delivery attempts in case sending notification fails

@@ -1,8 +1,8 @@
-import os
-
+from twilio.http.async_http_client import AsyncTwilioHttpClient
 from twilio.rest import Client
 
 from config import settings
+from notification_system.models import NotificationRecipient
 
 from .registry import register_strategy
 from .strategy import Strategy
@@ -10,12 +10,19 @@ from .strategy import Strategy
 
 @register_strategy("sms")
 class SmsStrategy(Strategy):
-    def notify(self):
-        print("Sms notification: ", settings.TWILIO_API_KEY)
-        client = Client(settings.TWILIO_API_KEY, settings.TWILIO_API_SECRET, settings.TWILIO_ACCOUNT_SID)
-        message = client.messages.create(
-            body="sms_account_alerts",
-            from_= settings.TWILIO_FROM_NUMBER,
-            to="+51932622044"
+    async def notify(self, data: NotificationRecipient):
+        http_client = AsyncTwilioHttpClient()
+        client = Client(
+            settings.TWILIO_API_KEY,
+            settings.TWILIO_API_SECRET,
+            settings.TWILIO_ACCOUNT_SID,
+            http_client=http_client,
         )
-        print("Sms notification: ", message.body)
+        try:
+            await client.messages.create_async(
+                body="sms_account_alerts", # trial only accecepts some template names.
+                from_=settings.TWILIO_FROM_NUMBER,
+                to=data.destination,
+            )
+        finally:
+            await http_client.close()
