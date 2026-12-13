@@ -1,0 +1,2 @@
+def registryNotificationStrategy():
+    pass

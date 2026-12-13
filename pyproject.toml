@@ -19,6 +19,7 @@ dependencies = [
     "pyjwt>=2.15.1",
     "sqlalchemy[asyncio]>=2.1.9",
     "sqlmodel>=0.0.50",
+    "twilio>=9.14.0",
 ]
 
 [project.scripts]

@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
 
+import auth.models  # noqa: F401
 import notification_system.models  # noqa: F401
 from database import Base
 

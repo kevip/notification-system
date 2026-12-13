@@ -1,47 +1,34 @@
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, Field
 
-
-class UserBase(BaseModel):
-	first_name: str = Field(min_length=1, max_length=100)
-	last_name: str = Field(min_length=1, max_length=100)
-	username: str = Field(min_length=1, max_length=100)
-	email: EmailStr
-
-class CreateUser(UserBase):
-	password_hash: str = Field(min_length=5, max_length=255)
-
-
-class UserResponse(UserBase):
-	model_config = ConfigDict(from_attributes=True, extra='forbid')
-
-	id: int
-
-class UserWithNotificationsResponse(UserResponse):
-    notifications: list[NotificationResponse] = []
-
-class UpdateUser(UserBase):
-	password_hash: str = Field(min_length=5, max_length=255)
-
-class DeleteUser:
-	id: int
 
 class NotificationBase(BaseModel):
-	title: str = Field(min_length=5, max_length=100)
-	content: str = Field(min_length=1)
+    title: str = Field(min_length=5, max_length=100)
+    content: str = Field(min_length=1)
+
 
 class CreateNotification(NotificationBase):
-  user_id: int
-  channel_id: int
+    user_id: int
+    channel_id: int
 
-class DeleteNotification(NotificationBase):
-	pass
 
-class NotificationChannel:
-	pass
+class CreateChannel(BaseModel):
+    name: str = Field(min_length=1)
+
+
+class NotificationRecipient(BaseModel):
+    destination: str
+    metadata_: str
+    next_attempt: str
+    sent_at: str
+
+class CreateNotificationRecipient(NotificationRecipient):
+    notification_id: int
+    status_id: int
 
 class NotificationResponse(NotificationBase):
-	pass
+    pass
+
 
 class Token(BaseModel):
-	access_token: str
-	token_type: str
+    access_token: str
+    token_type: str

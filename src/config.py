@@ -11,6 +11,17 @@ class Config(BaseSettings):
     db_password: str
     db_host: str
 
+    mail_username: str
+    mail_password: str
+    mail_port: str
+    mail_server: str
+    mail_tls: str
+    mail_ssl: str
+    TWILIO_API_KEY: str
+    TWILIO_API_SECRET: str
+    TWILIO_ACCOUNT_SID: str
+    TWILIO_FROM_NUMBER: str
+
     secret_key: SecretStr = "token123"
     algorithm: str = "HS256"
     access_token_expire_minutes: int = 30

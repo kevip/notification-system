@@ -6,7 +6,8 @@ from auth.service import hash_password
 from database import AsyncSessionLocal
 
 # from sqlalchemy.sql import select
-from notification_system.models import User
+import notification_system.models  # noqa: F401  # registers Notification so User's relationship resolves
+from auth.models import User
 
 
 async def seed() -> None:

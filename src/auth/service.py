@@ -1,10 +1,14 @@
 from datetime import UTC, datetime, timedelta
 
 import jwt
+from fastapi import HTTPException
 from fastapi.security import OAuth2PasswordBearer
 from pwdlib import PasswordHash
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from config import settings
+from auth.models import User
 
 password_hash = PasswordHash.recommended()
 
@@ -33,6 +37,7 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None) -> s
     )
     return encoded_jwt
 
+
 def verify_access_token(token: str) -> str | None:
 
     try:
@@ -46,3 +51,24 @@ def verify_access_token(token: str) -> str | None:
         return None
     else:
         return payload.get("sub")
+
+
+async def create_user(data: User, db: Session) -> User:
+    query = select(User).where(User.email == data.email)
+    existing_email = db.execute(query)
+    if existing_email:
+        raise HTTPException(status_code=400, detail="email already registered")
+    user = User(
+        first_name=data.first_name,
+        last_name=data.last_name,
+        username=data.first_name,
+        password_hash=hash_password(data.password_hash),
+        email=data.email,
+    )
+    db.add(user)
+
+    await db.commit()
+
+    await db.refresh(user)
+
+    return user
