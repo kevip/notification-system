@@ -1,4 +1,4 @@
-from pydantic import SecretStr
+from pydantic import SecretStr, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -16,7 +16,7 @@ class Config(BaseSettings):
     TWILIO_ACCOUNT_SID: str
     TWILIO_FROM_NUMBER: str
 
-    secret_key: SecretStr = "token123"
+    secret_key: SecretStr = Field(min_length=32)
     algorithm: str = "HS256"
     access_token_expire_minutes: int = 30
 
@@ -30,6 +30,9 @@ class Config(BaseSettings):
     MAIL_SSL_TLS:bool = False
     USE_CREDENTIALS:bool = True
     VALIDATE_CERTS:bool = True
+
+    FIREBASE_CREDENTIALS_PATH: str
+    FIREBASE_VAPID_KEY: str | None = None  # used by the web client, not the backend
 
 
 settings = Config()

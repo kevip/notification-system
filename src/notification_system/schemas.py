@@ -33,8 +33,9 @@ class NotificationMetadataSms(NotificationMetadata):
 
 
 class NotificationMetadataPush(NotificationMetadata):
-    platform: str
-    image_url: str
+    title: str
+    platform: str | None = None
+    image_url: str | None = None
     message: str
 
 
