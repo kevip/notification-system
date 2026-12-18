@@ -5,7 +5,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from auth.models import User
-from auth.service import hash_password
+from auth.security import hash_password
 from database import AsyncSessionLocal
 from notification_system.models import (
     Notification,

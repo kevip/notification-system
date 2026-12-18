@@ -9,7 +9,6 @@ class NotificationBase(BaseModel):
 
 
 class CreateNotification(NotificationBase):
-    user_id: int
     channel_id: int
 
 
@@ -52,8 +51,3 @@ class NotificationRecipientResponse(BaseModel):
     notification_id: int
     destination: str
     sent_at: datetime | None
-
-
-class Token(BaseModel):
-    access_token: str
-    token_type: str

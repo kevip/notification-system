@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
@@ -22,5 +24,6 @@ class UpdateUser(UserBase):
     password_hash: str = Field(min_length=5, max_length=255)
 
 
-class DeleteUser:
-    id: int
+class AccessToken(BaseModel):
+    access_token: str
+    token_type: Literal["bearer"] = "bearer"

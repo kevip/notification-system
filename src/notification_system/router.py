@@ -1,9 +1,6 @@
-from typing import Annotated
+from fastapi import APIRouter
 
-from fastapi import APIRouter, Depends
-from sqlalchemy.ext.asyncio import AsyncSession
-
-from database import get_db
+from dependencies import CurrentUserDep, SessionDep
 
 from .schemas import (
     CreateChannel,
@@ -15,23 +12,22 @@ from .schemas import (
 from .service import create_channel, create_notification, notify
 
 router = APIRouter(prefix="/notifications", tags=["Notifications"])
-Session = Annotated[AsyncSession, Depends(get_db)]
 
 
 @router.post("/")
-async def post_notification(data: CreateNotification, db: Session) -> NotificationBase:
+async def post_notification(data: CreateNotification, db: SessionDep, _: CurrentUserDep) -> NotificationBase:
     notification = await create_notification(db, data)
 
     return notification
 
 
 @router.post("/channel")
-async def post_channel(data: CreateChannel, db: Session):
+async def post_channel(data: CreateChannel, db: SessionDep, _: CurrentUserDep):
     channel = await create_channel(db, data)
 
     return channel
 
 
 @router.post("/notify", response_model=NotificationRecipientResponse)
-async def post_notify(payload: CreateNotificationRecipient, db: Session):
+async def post_notify(payload: CreateNotificationRecipient, db: SessionDep, _: CurrentUserDep):
     return await notify(db, payload)
