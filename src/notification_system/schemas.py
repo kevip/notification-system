@@ -11,10 +11,15 @@ class NotificationBase(BaseModel):
 class CreateNotification(NotificationBase):
     channel_id: int
 
+class NotificationResponse(NotificationBase):
+    id: int
 
 class CreateChannel(BaseModel):
     name: str = Field(min_length=1)
 
+class NotificationChannelResponse(BaseModel):
+    id: int
+    name: str
 
 class NotificationMetadata(BaseModel):
     pass

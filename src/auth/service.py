@@ -8,7 +8,7 @@ from auth.schemas import CreateUser
 from .security import hash_password, verify_password
 
 
-async def create_user(data: User, db: AsyncSession) -> CreateUser:
+async def create_user(data: CreateUser, db: AsyncSession) -> User:
     query = select(User).where(User.email == data.email)
     existing_email = await db.scalar(query)
     if existing_email:
