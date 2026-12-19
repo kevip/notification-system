@@ -13,7 +13,7 @@ from notification_system.models import (
     NotificationStatus,
 )
 
-STATUSES = ("sent", "failed")
+STATUSES = ("sent", "failed", "pending")
 CHANNELS = ("email", "sms", "push_notification")  # must match @register_strategy names
 
 

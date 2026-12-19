@@ -66,7 +66,7 @@ class NotificationRecipient(Base, TimestampMixin):
     destination: Mapped[str] = mapped_column(String(255))
     metadata_: Mapped[str] = mapped_column(Text())
     next_attempt: Mapped[datetime | None] = mapped_column(DateTime)
-    sent_at: Mapped[datetime | None] = mapped_column(DateTime, default=func.now())
+    sent_at: Mapped[datetime | None] = mapped_column(DateTime)
 
 
 # This table stores delivery attempts in case sending notification fails

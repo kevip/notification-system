@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, BackgroundTasks, status
 
 from dependencies import CurrentUserDep, SessionDep
 
@@ -6,12 +6,14 @@ from .schemas import (
     CreateChannel,
     CreateNotification,
     CreateNotificationRecipient,
+    NotificationChannelResponse,
     NotificationRecipientResponse,
     NotificationResponse,
 )
 from .service import (
     create_channel,
     create_notification,
+    deliver_notification,
     get_notification_by_id,
     list_notifications,
     notify,
@@ -29,18 +31,25 @@ async def post_notification(
     return notification
 
 
-@router.post("/channel")
+@router.post("/channel", response_model=NotificationChannelResponse)
 async def post_channel(data: CreateChannel, db: SessionDep, _: CurrentUserDep):
     channel = await create_channel(db, data)
 
     return channel
 
 
-@router.post("/notify", response_model=NotificationRecipientResponse)
+@router.post("/notify", response_model=NotificationRecipientResponse, status_code=status.HTTP_202_ACCEPTED)
 async def post_notify(
-    payload: CreateNotificationRecipient, db: SessionDep, current_user: CurrentUserDep
+    payload: CreateNotificationRecipient,
+    db: SessionDep,
+    current_user: CurrentUserDep,
+    background_tasks: BackgroundTasks,
 ):
-    return await notify(db, payload, current_user)
+    # create the notification recipient first
+    recipient = await notify(db, payload, current_user)
+    # then deliver the notification
+    background_tasks.add_task(deliver_notification, recipient.id)
+    return recipient
 
 
 @router.get("/", response_model=list[NotificationResponse])

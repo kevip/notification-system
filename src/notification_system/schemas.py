@@ -11,8 +11,12 @@ class NotificationBase(BaseModel):
 class CreateNotification(NotificationBase):
     channel_id: int
 
-class NotificationResponse(NotificationBase):
+class NotificationResponse(BaseModel):
     id: int
+    title: str
+    content: str
+    channel_id: int
+    created_at: datetime
 
 class CreateChannel(BaseModel):
     name: str = Field(min_length=1)
