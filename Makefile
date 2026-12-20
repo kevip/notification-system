@@ -1,4 +1,4 @@
-.PHONY: help db migrate seed dev
+.PHONY: help db migrate seed dev up down
 
 .DEFAULT_GOAL := help
 
@@ -11,8 +11,18 @@ db: ## Start Postgres and wait until it accepts connections
 migrate: db ## Run migrations
 	uv run alembic upgrade head
 
-seed: migrate ## Run seeds
-	uv run python scripts/seed.py
+seed: ## Run seeds
+	docker compose exec api uv run python scripts/seed.py
 
 dev: migrate ## Run the API in dev modee
 	uv run fastapi dev
+
+.env:
+	cp .env.example .env
+
+up: .env
+	docker compose up -d --build --wait
+	@echo "Ready at PORT 8000"
+
+down: # Stop container
+	docker compose down

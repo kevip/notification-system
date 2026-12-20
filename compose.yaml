@@ -1,5 +1,15 @@
 name: notification-system
 services:
+  api:
+    build: .
+    env_file: .env
+    environment:
+      DB_URL: postgresql+psycopg://${DB_USER}:${DB_PASSWORD}@db:5432/${DB_NAME}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
   db:
     image: postgres:19-alpine
     container_name: notification-db

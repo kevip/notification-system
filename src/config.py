@@ -9,7 +9,6 @@ class Config(BaseSettings):
     db_name: str
     db_user: str
     db_password: str
-    db_host: str
 
     TWILIO_API_KEY: str
     TWILIO_API_SECRET: str
