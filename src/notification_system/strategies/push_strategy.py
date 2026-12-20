@@ -8,8 +8,6 @@ from notification_system.schemas import NotificationMetadataPush
 from .registry import register_strategy
 from .strategy import Strategy
 
-firebase_admin.initialize_app(credentials.Certificate(settings.FIREBASE_CREDENTIALS_PATH))
-
 
 @register_strategy("push_notification")
 class PushStrategy(Strategy):
@@ -21,10 +19,23 @@ class PushStrategy(Strategy):
                 title=metadata.title, body=metadata.message, image=metadata.image_url
             ),
         )
-        result = (await messaging.send_each_async([message])).responses[0]
+        result = (
+            await messaging.send_each_async([message], app=self._init_firebase())
+        ).responses[0]
         if result.success:
             return
         if isinstance(result.exception, messaging.UnregisteredError):
-            raise ValueError(f"Push token not registered: {data.destination}") from result.exception  # noqa: TRY004
+            raise ValueError(  # noqa: TRY004
+                f"Push token not registered: {data.destination}"
+            ) from result.exception
 
         raise result.exception
+
+    @staticmethod
+    def _init_firebase() -> firebase_admin.App:
+        try:
+            return firebase_admin.get_app()
+        except ValueError:
+            return firebase_admin.initialize_app(
+                credentials.Certificate(settings.FIREBASE_CREDENTIALS_PATH)
+            )

@@ -18,11 +18,11 @@ dev: migrate ## Run the API in dev modee
 	uv run fastapi dev
 
 .env:
-	cp .env.example .env
+	@echo "Missing .env. You need to copy it from .env.example and set env variables"; exit 1
 
-up: .env
+up: .env ## Build and start api + database
 	docker compose up -d --build --wait
 	@echo "Ready at PORT 8000"
 
-down: # Stop container
+down: ## Stop container
 	docker compose down
