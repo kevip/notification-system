@@ -6,7 +6,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from config import settings
 
-engine = create_async_engine(settings.db_url)
+engine = create_async_engine(settings.DB_URL)
 
 AsyncSessionLocal = async_sessionmaker(
 	engine,

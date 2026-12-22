@@ -1,14 +1,21 @@
+from pathlib import Path
+
 from fastapi_mail import ConnectionConfig, FastMail, MessageSchema, MessageType
 
 from config import settings
 from notification_system.models import NotificationRecipient
+from notification_system.schemas import NotificationMetadataEmail
 
 from .registry import register_strategy
 from .strategy import Strategy
 
+TEMPLATES = Path(__file__).parent.parent / "templates"
+
 
 @register_strategy("email")
 class EmailStrategy(Strategy):
+    metadata_model = NotificationMetadataEmail
+
     async def notify(self, data: NotificationRecipient):
         conf = ConnectionConfig(
             MAIL_USERNAME=settings.MAIL_USERNAME,
@@ -21,17 +28,18 @@ class EmailStrategy(Strategy):
             MAIL_SSL_TLS=False,
             USE_CREDENTIALS=True,
             VALIDATE_CERTS=True,
+            TEMPLATE_FOLDER=TEMPLATES,
         )
-        html = """
-        <h1>email title !</h1><br><br><p>Hello we just want to announce that this is a testing email from my new notifications project</p>
-        """
+        metadata = NotificationMetadataEmail.model_validate_json(data.metadata_)
         message = MessageSchema(
-            subject="Dubject 1",
+            subject=metadata.subject,
             recipients=[data.destination],
-            body=html,
+            template_body={
+                "title": data.notification.title,
+                "content": data.notification.content,
+                "recipient_name": metadata.recipient_name,
+            },
             subtype=MessageType.html,
         )
         fm = FastMail(conf)
-        await fm.send_message(message)
-
-        
+        await fm.send_message(message, template_name="notification.html")

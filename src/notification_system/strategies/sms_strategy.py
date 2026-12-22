@@ -3,6 +3,7 @@ from twilio.rest import Client
 
 from config import settings
 from notification_system.models import NotificationRecipient
+from notification_system.schemas import NotificationMetadataSms
 
 from .registry import register_strategy
 from .strategy import Strategy
@@ -10,6 +11,8 @@ from .strategy import Strategy
 
 @register_strategy("sms")
 class SmsStrategy(Strategy):
+    metadata_model = NotificationMetadataSms
+
     async def notify(self, data: NotificationRecipient):
         http_client = AsyncTwilioHttpClient()
         client = Client(
@@ -20,7 +23,7 @@ class SmsStrategy(Strategy):
         )
         try:
             await client.messages.create_async(
-                body="sms_account_alerts", # trial only accecepts some template names.
+                body="sms_account_alerts",  # trial only accecepts some template names.
                 from_=settings.TWILIO_FROM_NUMBER,
                 to=data.destination,
             )

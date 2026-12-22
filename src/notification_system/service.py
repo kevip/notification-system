@@ -1,4 +1,7 @@
+import logging
+
 from fastapi import HTTPException
+from pydantic import ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -15,23 +18,29 @@ from .models import (
 from .schemas import CreateChannel, CreateNotification, CreateNotificationRecipient
 from .strategies.registry import REGISTRY_STRATEGIES
 
+logger = logging.getLogger(__name__)
 
 async def create_notification(
-    db: AsyncSession, data: CreateNotification, user_id: int
-) -> Notification:
+    db: AsyncSession, data: CreateNotification, user: User
+) -> tuple[Notification, NotificationRecipient]:
     notification = Notification(
         title=data.title,
         content=data.content,
         channel_id=data.channel_id,
-        user_id=user_id,
+        user_id=user.id,
     )
+
     db.add(notification)
 
-    await db.commit()
+    await db.flush()
 
-    await db.refresh(notification)
+    payload = CreateNotificationRecipient(
+        notification_id=notification.id,
+        **data.recipient.model_dump(),
+    )
+    recipient = await notify(db, payload, user)
 
-    return notification
+    return notification, recipient
 
 
 async def create_channel(db: AsyncSession, data: CreateChannel) -> NotificationChannel:
@@ -52,6 +61,7 @@ async def notify(
         Notification,
         payload.notification_id,
         options=[selectinload(Notification.channel)],
+        populate_existing=True,
     )
     if notification is None or notification.user_id != current_user.id:
         raise HTTPException(status_code=404, detail="Notification not found")
@@ -63,10 +73,18 @@ async def notify(
             detail=f"Strategy {notification.channel.name} not found",
         )
 
+    try:
+        strategy.metadata_model.model_validate_json(payload.metadata_)
+    except ValidationError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Invalid metadata for strategy {notification.channel.name}: {exc}",
+        ) from exc
+    pending = await _get_status(db, "pending")
     # create the notification recipient
     notification_recipient = build_notification_recipient(payload, notification)
     # set notification status to pending, so a background task will process the notification later
-    notification_recipient.status = await _get_status(db, "pending")
+    notification_recipient.status = pending
     # commit the notification
     db.add(notification_recipient)
     await db.commit()
@@ -90,6 +108,7 @@ async def deliver_notification(recipient_id: int):
         try:
             await strategy().notify(recipient)
         except Exception:
+            logger.exception("Delivery failed for recipient %s", recipient_id)
             recipient.status = await _get_status(db, "failed")
         else:
             recipient.status = await _get_status(db, "sent")
@@ -138,7 +157,7 @@ async def get_notification_by_id(
         select(Notification).where(
             Notification.user_id == current_user.id,
             Notification.id == notification_id,
-            Notification.deleted_at.is_( # this condition avoids soft deleted notifications
+            Notification.deleted_at.is_(  # this condition avoids soft deleted notifications
                 None
             ),
         )

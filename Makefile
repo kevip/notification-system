@@ -15,6 +15,7 @@ seed: ## Run seeds
 	docker compose exec api uv run python scripts/seed.py
 
 dev: migrate ## Run the API in dev modee
+	docker compose stop api
 	uv run fastapi dev
 
 .env:

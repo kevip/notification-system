@@ -24,9 +24,14 @@ router = APIRouter(prefix="/notifications", tags=["Notifications"])
 
 @router.post("/", response_model=NotificationResponse)
 async def post_notification(
-    data: CreateNotification, db: SessionDep, user: CurrentUserDep
+    data: CreateNotification,
+    db: SessionDep,
+    user: CurrentUserDep,
+    background_tasks: BackgroundTasks,
 ) -> NotificationResponse:
-    notification = await create_notification(db, data, user.id)
+    notification, recipient = await create_notification(db, data, user)
+
+    background_tasks.add_task(deliver_notification, recipient.id)
 
     return notification
 
@@ -38,7 +43,11 @@ async def post_channel(data: CreateChannel, db: SessionDep, _: CurrentUserDep):
     return channel
 
 
-@router.post("/notify", response_model=NotificationRecipientResponse, status_code=status.HTTP_202_ACCEPTED)
+@router.post(
+    "/notify",
+    response_model=NotificationRecipientResponse,
+    status_code=status.HTTP_202_ACCEPTED,
+)
 async def post_notify(
     payload: CreateNotificationRecipient,
     db: SessionDep,

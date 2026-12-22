@@ -10,6 +10,8 @@ class NotificationBase(BaseModel):
 
 class CreateNotification(NotificationBase):
     channel_id: int
+    recipient: CreateNotificationRecipientBase
+
 
 class NotificationResponse(BaseModel):
     id: int
@@ -18,39 +20,54 @@ class NotificationResponse(BaseModel):
     channel_id: int
     created_at: datetime
 
+
 class CreateChannel(BaseModel):
     name: str = Field(min_length=1)
+
 
 class NotificationChannelResponse(BaseModel):
     id: int
     name: str
 
+
 class NotificationMetadata(BaseModel):
-    pass
+    model_config = ConfigDict(extra="forbid")
 
 
 class NotificationMetadataEmail(NotificationMetadata):
     recipient_name: str
-    template: str
     subject: str
 
 
 class NotificationMetadataSms(NotificationMetadata):
     country_code: str
-    message: str
 
 
 class NotificationMetadataPush(NotificationMetadata):
-    title: str
     platform: str | None = None
     image_url: str | None = None
-    message: str
 
 
-class CreateNotificationRecipient(BaseModel):
-    notification_id: int
+class CreateNotificationRecipientBase(BaseModel):
     destination: str = Field(min_length=1, max_length=255)
-    metadata_: str
+    metadata_: str = Field(
+        title="This is the first title",
+        description=("Serialized JSON as a string."),
+        examples=[
+            NotificationMetadataPush(platform="IOS", image_url="https://imageurl/...").model_dump_json(),
+            NotificationMetadataEmail(
+                recipient_name="John",
+                subject="Wellcome John!",
+            ).model_dump_json(),
+            NotificationMetadataSms(
+                country_code="+51"
+            ).model_dump_json(),
+        ],
+    )
+
+
+class CreateNotificationRecipient(CreateNotificationRecipientBase):
+    notification_id: int
 
 
 class NotificationRecipientResponse(BaseModel):

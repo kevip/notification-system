@@ -12,7 +12,6 @@
 - Make (optional)
 - Port 8000 and 5432 availables
 - To have push notifications working, generate and copy `serviceAccountKey.json` from firebase to secrets/ folder
-
 ## How to run the app:
 - `git clone ... && cd notification-system`
 
@@ -32,6 +31,13 @@
 ```
 	Without credentials the api works, but sendind notifications end as "failed"
 ```
+
+## Develop
+In order to work in a local environment:
+- `cp .en.example .env` and fill in the values
+- `make dev`
+- `make seed`
+
 ## How to run test and lint:
 
 ## Techs: 

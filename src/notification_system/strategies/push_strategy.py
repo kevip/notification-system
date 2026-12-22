@@ -11,12 +11,16 @@ from .strategy import Strategy
 
 @register_strategy("push_notification")
 class PushStrategy(Strategy):
+    metadata_model = NotificationMetadataPush
+
     async def notify(self, data: NotificationRecipient):
         metadata = NotificationMetadataPush.model_validate_json(data.metadata_)
         message = messaging.Message(
             fid=data.destination,
             notification=messaging.Notification(
-                title=metadata.title, body=metadata.message, image=metadata.image_url
+                title=data.notification.title,
+                body=data.notification.content,
+                image=metadata.image_url,
             ),
         )
         result = (
