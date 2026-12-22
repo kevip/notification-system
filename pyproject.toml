@@ -37,3 +37,8 @@ module-root = "src"
 
 [tool.fastapi]
 entrypoint = "main:app"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
