@@ -1,4 +1,6 @@
+import json
 import logging
+import traceback
 
 from fastapi import HTTPException
 from pydantic import ValidationError
@@ -10,15 +12,22 @@ from auth.models import User
 from database import AsyncSessionLocal
 
 from .models import (
+    DeliveryAttempt,
     Notification,
     NotificationChannel,
     NotificationRecipient,
     NotificationStatus,
 )
-from .schemas import CreateChannel, CreateNotification, CreateNotificationRecipient
+from .schemas import (
+    CreateChannel,
+    CreateDeliveryAttempt,
+    CreateNotification,
+    CreateNotificationRecipient,
+)
 from .strategies.registry import REGISTRY_STRATEGIES
 
 logger = logging.getLogger(__name__)
+
 
 async def create_notification(
     db: AsyncSession, data: CreateNotification, user: User
@@ -107,12 +116,28 @@ async def deliver_notification(recipient_id: int):
         strategy = REGISTRY_STRATEGIES.get(recipient.notification.channel.name)
         try:
             await strategy().notify(recipient)
-        except Exception:
+        except Exception as exc:
             logger.exception("Delivery failed for recipient %s", recipient_id)
             recipient.status = await _get_status(db, "failed")
+            error = {"type": type(exc).__name__, "message": str(exc)}
+            register_delivery_attempt(
+                db,
+                CreateDeliveryAttempt(
+                    recipient_id=recipient_id,
+                    succeeded=False,
+                    description=json.dumps(error, indent=2),
+                ),
+            )
         else:
             recipient.status = await _get_status(db, "sent")
             recipient.sent_at = func.now()
+            register_delivery_attempt(
+                db,
+                CreateDeliveryAttempt(
+                    recipient_id=recipient_id,
+                    succeeded=True,
+                ),
+            )
 
         await db.commit()
 
@@ -165,3 +190,13 @@ async def get_notification_by_id(
     if notification is None:
         raise HTTPException(status_code=404, detail="Notification not found")
     return notification
+
+
+def register_delivery_attempt(db: AsyncSession, payload: CreateDeliveryAttempt):
+    attempt = DeliveryAttempt(
+        description=payload.description,
+        notification_recipient_id=payload.recipient_id,
+        succeeded=payload.succeeded,
+        attempt_number=payload.attempt_number,
+    )
+    db.add(attempt)

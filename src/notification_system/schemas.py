@@ -54,14 +54,14 @@ class CreateNotificationRecipientBase(BaseModel):
         title="This is the first title",
         description=("Serialized JSON as a string."),
         examples=[
-            NotificationMetadataPush(platform="IOS", image_url="https://imageurl/...").model_dump_json(),
+            NotificationMetadataPush(
+                platform="IOS", image_url="https://imageurl/..."
+            ).model_dump_json(),
             NotificationMetadataEmail(
                 recipient_name="John",
                 subject="Wellcome John!",
             ).model_dump_json(),
-            NotificationMetadataSms(
-                country_code="+51"
-            ).model_dump_json(),
+            NotificationMetadataSms(country_code="+51").model_dump_json(),
         ],
     )
 
@@ -77,3 +77,9 @@ class NotificationRecipientResponse(BaseModel):
     notification_id: int
     destination: str
     sent_at: datetime | None
+
+class CreateDeliveryAttempt(BaseModel):
+    description: str | None = None
+    recipient_id: int
+    succeeded: bool
+    attempt_number: int = 1
