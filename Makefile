@@ -34,8 +34,11 @@ test: ## Run unit tests
 lint: ## Check lint
 	uv run ruff check .
 
+lintfix: ## Fix lint
+	uv run ruff check --fix .
+
 format: ## Check format
 	uv run ruff format --check .
 
-lintfix:
-	uv run ruff check --fix .
+formatfix: ## Fix format
+	uv run ruff format .
