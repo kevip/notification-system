@@ -84,3 +84,16 @@ class CreateDeliveryAttempt(BaseModel):
     recipient_id: int
     succeeded: bool
     attempt_number: int = 1
+
+
+class UpdateNotification(BaseModel):
+    title: str | None = Field(default=None, min_length=5, max_length=100)
+    content: str | None = Field(default=None, min_length=1)
+    channel_id: int | None = None
+    recipient: UpdateNotificationRecipientBase | None = None
+
+
+class UpdateNotificationRecipientBase(BaseModel):
+    id: int
+    destination: str | None = Field(default=None, min_length=1, max_length=255)
+    metadata_: str | None = None

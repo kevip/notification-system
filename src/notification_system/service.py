@@ -1,5 +1,6 @@
 import json
 import logging
+from collections.abc import Sequence
 
 from fastapi import HTTPException
 from pydantic import ValidationError
@@ -22,6 +23,8 @@ from .schemas import (
     CreateDeliveryAttempt,
     CreateNotification,
     CreateNotificationRecipient,
+    UpdateNotification,
+    UpdateNotificationRecipientBase,
 )
 from .strategies.registry import REGISTRY_STRATEGIES
 
@@ -71,23 +74,13 @@ async def notify(
         options=[selectinload(Notification.channel)],
         populate_existing=True,
     )
-    if notification is None or notification.user_id != current_user.id:
+    if (
+        notification is None
+        or notification.user_id != current_user.id
+        or notification.deleted_at is not None
+    ):
         raise HTTPException(status_code=404, detail="Notification not found")
-    # get the strategy
-    strategy = REGISTRY_STRATEGIES.get(notification.channel.name)
-    if strategy is None:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Strategy {notification.channel.name} not found",
-        )
-
-    try:
-        strategy.metadata_model.model_validate_json(payload.metadata_)
-    except ValidationError as exc:
-        raise HTTPException(
-            status_code=422,
-            detail=f"Invalid metadata for strategy {notification.channel.name}: {exc}",
-        ) from exc
+    _validate_metadata(notification.channel.name, payload.metadata_)
     pending = await _get_status(db, "pending")
     # create the notification recipient
     notification_recipient = build_notification_recipient(payload, notification)
@@ -99,6 +92,24 @@ async def notify(
     await db.refresh(notification_recipient)
 
     return notification_recipient
+
+
+def _validate_metadata(channel_name: str, metadata: str) -> None:
+    # get the strategy
+    strategy = REGISTRY_STRATEGIES.get(channel_name)
+    if strategy is None:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Strategy {channel_name} not found",
+        )
+
+    try:
+        strategy.metadata_model.model_validate_json(metadata)
+    except ValidationError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Invalid metadata for strategy {channel_name}: {exc}",
+        ) from exc
 
 
 async def deliver_notification(recipient_id: int):
@@ -199,3 +210,55 @@ def register_delivery_attempt(db: AsyncSession, payload: CreateDeliveryAttempt):
         attempt_number=payload.attempt_number,
     )
     db.add(attempt)
+
+
+async def update_notification(
+    db: AsyncSession, current_user: User, notification_id: int, data: UpdateNotification
+) -> Notification:
+    notification = await get_notification_by_id(db, current_user, notification_id)
+    changes = data.model_dump(exclude_none=True, exclude={"recipient"})
+
+    if data.channel_id is not None or data.recipient is not None:
+        channel = await db.get(
+            NotificationChannel, changes.get("channel_id", notification.channel_id)
+        )
+        if channel is None:
+            raise HTTPException(status_code=404, detail="Channel not found")
+
+        result = await db.scalars(
+            select(NotificationRecipient).where(
+                NotificationRecipient.notification_id == notification.id
+            )
+        )
+        recipients = result.all()
+        if data.recipient is not None:
+            _update_recipient(recipients, data.recipient)
+        # metadata depends on the channel, so every recipient must match it
+        for recipient in recipients:
+            _validate_metadata(channel.name, recipient.metadata_)
+
+    for field, value in changes.items():
+        setattr(notification, field, value)
+
+    await db.commit()
+    await db.refresh(notification)
+
+    return notification
+
+
+def _update_recipient(
+    recipients: Sequence[NotificationRecipient], data: UpdateNotificationRecipientBase
+) -> None:
+    recipient = next((r for r in recipients if r.id == data.id), None)
+    if recipient is None:
+        raise HTTPException(status_code=404, detail="Recipient not found")
+    for field, value in data.model_dump(exclude_none=True, exclude={"id"}).items():
+        setattr(recipient, field, value)
+
+
+async def soft_delete_notification(
+    db: AsyncSession, current_user: User, notification_id: int
+) -> None:
+    notification = await get_notification_by_id(db, current_user, notification_id)
+    notification.deleted_at = func.now()
+    await db.commit()
