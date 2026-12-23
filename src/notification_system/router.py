@@ -9,6 +9,7 @@ from .schemas import (
     NotificationChannelResponse,
     NotificationRecipientResponse,
     NotificationResponse,
+    UpdateNotification,
 )
 from .service import (
     create_channel,
@@ -17,6 +18,8 @@ from .service import (
     get_notification_by_id,
     list_notifications,
     notify,
+    soft_delete_notification,
+    update_notification,
 )
 
 router = APIRouter(prefix="/notifications", tags=["Notifications"])
@@ -75,3 +78,21 @@ async def get_notification(
 ) -> NotificationResponse:
     notifications = await get_notification_by_id(db, current_user, notification_id)
     return notifications
+
+
+@router.put("/{notification_id}", response_model=NotificationResponse)
+async def put_notification(
+    notification_id: int,
+    data: UpdateNotification,
+    db: SessionDep,
+    current_user: CurrentUserDep,
+) -> NotificationResponse:
+    notification = await update_notification(db, current_user, notification_id, data)
+    return notification
+
+
+@router.delete("/{notification_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_notification(
+    notification_id: int, db: SessionDep, current_user: CurrentUserDep
+) -> None:
+    await soft_delete_notification(db, current_user, notification_id)

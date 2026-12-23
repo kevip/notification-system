@@ -17,7 +17,7 @@ pytestmark = pytest.mark.anyio
 async def test_notify_rejects_invalid_request(owner_id, channel, expected):
     db = AsyncMock()
     db.get.return_value = SimpleNamespace(
-        user_id=owner_id, channel=SimpleNamespace(name=channel)
+        user_id=owner_id, channel=SimpleNamespace(name=channel), deleted_at=None
     )
     payload = CreateNotificationRecipient(
         notification_id=1, destination="a@bb.com", metadata_="{}"
