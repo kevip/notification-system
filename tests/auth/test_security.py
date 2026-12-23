@@ -23,7 +23,6 @@ async def test_notify_rejects_invalid_request(owner_id, channel, expected):
         notification_id=1, destination="a@bb.com", metadata_="{}"
     )
     with pytest.raises(HTTPException) as exc:
-      await notify(db, payload, SimpleNamespace(id=1))
-      
+        await notify(db, payload, SimpleNamespace(id=1))
+
     assert exc.value.status_code == expected
-    

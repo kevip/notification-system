@@ -1,6 +1,5 @@
 import json
 import logging
-import traceback
 
 from fastapi import HTTPException
 from pydantic import ValidationError

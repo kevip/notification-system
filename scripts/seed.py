@@ -38,7 +38,7 @@ async def seed_users(session: AsyncSession, count: int = 10) -> None:
 
 
 async def seed_notifications(session: AsyncSession) -> None:
-    await session.flush() 
+    await session.flush()
     user = await session.scalar(select(User).order_by(func.random()).limit(1))
     channels = await session.scalars(
         select(NotificationChannel).where(NotificationChannel.name.in_(CHANNELS))

@@ -12,9 +12,9 @@ SessionDep = Annotated[AsyncSession, Depends(get_db)]
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/token")
 
+
 async def get_current_user(
-    token: Annotated[str, Depends(oauth2_scheme)],
-    db: SessionDep
+    token: Annotated[str, Depends(oauth2_scheme)], db: SessionDep
 ) -> User:
     user_id_str = verify_access_token(token)
     user_id = int(user_id_str)
@@ -24,5 +24,6 @@ async def get_current_user(
             status_code=status.HTTP_401_UNAUTHORIZED, detail="User is not authorized"
         )
     return user
+
 
 CurrentUserDep = Annotated[User, Depends(get_current_user)]
