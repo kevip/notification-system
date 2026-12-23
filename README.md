@@ -70,12 +70,14 @@ To verify format:
 - Firebase to send push notifications.
 - Twilio to implement sms notifications.
 - Fastapi-mail to implement mailing notifications.
+- Background tasks to send notifications. `POST /notifications` create the notification in database with `pending` status and call the `strategy.notify()` method without waiting for the 3th party notification service. It changes the notification `status` for `sent` or `failed` once the provider finishes the process and row is saved in `delivery_attempt` table.
+- I chose background tasks because it needs no extra infraestructure, is enough for this project scope.
 - Unit tests with pytest, this library help to create unit tests and generate a report.
-- Github actions for CI/CD. Gh provides a solid platform to deploy and create pipelines the project requires: build, test, lint, deploy and many more.
+- Github actions for CI/CD. Gh provides a solid platform to deploy and create pipelines the project requires: build, test, lint, deploy and many more on every pull request.
 - Docker to create containers for api and database. I specified all the instructions in the compose.yaml and Dockerfile files.
 - Makefile to provide developers run dev-server, tests, lint and format in a centralized tool.
 - Integration with codecovs to see the unit tests metrics that pytest generate. It was easy to integrate with github actions in few steps.
-- Soft deletes for `notification`, `user`, `notification_recipient` and `delivery_attempt` to persist the rows history.
+- Soft deletes for `notification` and `user` to persist the rows history instead of being removed.
 
 ## Endpoints
 - OpenAPI: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
