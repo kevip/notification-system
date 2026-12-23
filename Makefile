@@ -27,3 +27,6 @@ up: .env ## Build and start api + database
 
 down: ## Stop container
 	docker compose down
+
+test: ## Run unit tests
+	uv run pytest -v

@@ -12,3 +12,12 @@ wheels/
 .env
 # Firebase service account key
 secrets/
+
+# Coverage
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Tests
+.pytest_cache/
