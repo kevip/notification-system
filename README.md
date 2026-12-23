@@ -1,11 +1,11 @@
 # Notification Management System
 ## Features:
 
-### 1. API Authentication
+:white_check_mark: API Authentication
 
-### 2. Notification Management
+:white_check_mark: Notification Management
 
-### 3. Sending notifications
+:white_check_mark: Sending notifications
 
 ## Pre-Requisites:
 - Docker and docker-compose
@@ -38,9 +38,20 @@ In order to work in a local environment:
 - `make dev`
 - `make seed`
 
-## How to run test and lint:
+## How to run tests locally:
+`pytest` is the package that verify testing
+- `make test`
+## How to run lint locally:
+`Ruff` is the package that verify linting and format.<br>
+To verify lint:
+- `make lint`
+- `make lintfix`<br>
 
-## Techs: 
+To verify format:
+- `make format`
+- `make formatfix`
+
+## Tech stack: 
 
 - Python
 - Alembic
@@ -48,5 +59,5 @@ In order to work in a local environment:
 - Pydantic
 - PostgreSQL
 - Docker
-- firebase
-- Twilio
+- firebase (push notifications)
+- Twilio (sms notifications)
