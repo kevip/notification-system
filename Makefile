@@ -30,3 +30,12 @@ down: ## Stop container
 
 test: ## Run unit tests
 	uv run pytest -v
+
+lint: ## Check lint
+	uv run ruff check .
+
+format: ## Check format
+	uv run ruff format --check .
+
+lintfix:
+	uv run ruff check --fix .
