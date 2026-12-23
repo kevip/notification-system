@@ -75,6 +75,7 @@ To verify format:
 - Docker to create containers for api and database. I specified all the instructions in the compose.yaml and Dockerfile files.
 - Makefile to provide developers run dev-server, tests, lint and format in a centralized tool.
 - Integration with codecovs to see the unit tests metrics that pytest generate. It was easy to integrate with github actions in few steps.
+- Soft deletes for `notification`, `user`, `notification_recipient` and `delivery_attempt` to persist the rows history.
 
 ## Endpoints
 - OpenAPI: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
