@@ -78,6 +78,7 @@ class NotificationRecipientResponse(BaseModel):
     destination: str
     sent_at: datetime | None
 
+
 class CreateDeliveryAttempt(BaseModel):
     description: str | None = None
     recipient_id: int
